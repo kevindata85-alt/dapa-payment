@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Dapa Payment | Metode Pembayaran</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(160deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(251,191,36,0.08), transparent 70%);
+            pointer-events: none;
+        }
+
+        .payment-container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(22px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255,255,255,0.06) inset;
+            padding: 1.8rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+        .avatar {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 0.8rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            padding: 3px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            overflow: hidden;
+        }
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .avatar:active {
+            transform: scale(0.97);
+        }
+        h1 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff, #fbbf24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .subtitle {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+
+        .payment-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .wallet-icon {
+            width: 28px;
+            height: 28px;
+        }
+        .payment-title h2 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.7);
+            letter-spacing: 0.5px;
+        }
+
+        .payment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .payment-item {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 1.3rem;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255,255,255,0.06);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .payment-item:hover {
+            background: rgba(255, 255, 255, 0.09);
+            transform: translateX(4px);
+            border-color: rgba(251,191,36,0.35);
+        }
+        .payment-item:active {
+            transform: scale(0.98);
+            background: rgba(251,191,36,0.1);
+        }
+        .payment-item.disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .payment-item.disabled:hover {
+            transform: none;
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255,255,255,0.06);
+        }
+        .payment-item.disabled:active {
+            transform: none;
+        }
+
+        .item-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.35);
+            border-radius: 1.2rem;
+            transition: transform 0.2s;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .payment-item:hover .item-icon {
+            transform: scale(1.02);
+        }
+        .item-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 0.8rem;
+        }
+        .item-info {
+            flex: 1;
+        }
+        .item-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            margin-bottom: 2px;
+        }
+        .item-desc {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.45);
+        }
+        .item-status {
+            font-size: 0.7rem;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+        .item-status.active {
+            background: rgba(251,191,36,0.15);
+            color: #fbbf24;
+        }
+        .item-status.coming {
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.5);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 10, 25, 0.92);
+            backdrop-filter: blur(16px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            max-width: 440px;
+            width: 88%;
+            background: rgba(18, 25, 45, 0.98);
+            backdrop-filter: blur(28px);
+            border-radius: 2.2rem;
+            padding: 1.8rem 1.6rem;
+            position: relative;
+            border: 1px solid rgba(251,191,36,0.4);
+            transform: scale(0.94) translateY(12px);
+            transition: transform 0.35s ease, opacity 0.3s;
+            box-shadow: 0 30px 55px rgba(0,0,0,0.6), 0 0 0 1px rgba(251,191,36,0.15) inset;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.6rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .modal-header h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(125deg, #fbbf24, #ffd966);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .modal-header h3 img {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            object-fit: contain;
+            background: rgba(0,0,0,0.4);
+            padding: 4px;
+        }
+        .close-modal {
+            background: rgba(255,255,255,0.08);
+            border: none;
+            color: #fbbf24;
+            font-size: 1.6rem;
+            cursor: pointer;
+            width: 42px;
+            height: 42px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            line-height: 1;
+        }
+        .close-modal:active {
+            transform: scale(0.92);
+            background: rgba(251,191,36,0.25);
+        }
+        .modal-body {
+            text-align: center;
+            padding: 0.6rem 0;
+        }
+        .modal-nomor {
+            font-size: 1.55rem;
+            font-weight: 700;
+            background: rgba(0,0,0,0.55);
+            padding: 16px 12px;
+            border-radius: 60px;
+            letter-spacing: 1px;
+            color: #fbbf24;
+            font-family: 'Monaco', 'Menlo', monospace;
+            border: 1px solid rgba(251,191,36,0.5);
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 1rem 0;
+            word-break: break-all;
+        }
+        .modal-nomor:active {
+            background: rgba(251,191,36,0.2);
+            transform: scale(0.97);
+        }
+        .coming-soon-box {
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+        .coming-soon-box .icon-big {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+        .coming-soon-box h4 {
+            color: #fbbf24;
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+        .coming-soon-box p {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+        }
+        .copy-hint-modal {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.5);
+            margin-top: 12px;
+            background: rgba(0,0,0,0.3);
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 40px;
+        }
+        .money-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1002;
+            font-size: 1.2rem;
+            animation: moneyFly 0.85s ease-out forwards;
+        }
+        @keyframes moneyFly {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-90px) rotate(380deg);
+            }
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: 60px;
+            color: #fbbf24;
+            font-weight: 600;
+            z-index: 1100;
+            border: 1px solid #fbbf24;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+        }
+        @media (max-width: 500px) {
+            .payment-container { padding: 1.3rem; }
+            .item-icon { width: 46px; height: 46px; }
+            .modal-content { padding: 1.4rem; }
+            .modal-nomor { font-size: 1.2rem; padding: 12px; }
+            .toast-msg { white-space: normal; width: 85%; text-align: center; font-size: 0.75rem; }
+            .modal-header h3 { font-size: 1.2rem; }
+        }
+        footer {
+            text-align: center;
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.3);
+            margin-top: 1.2rem;
+        }
+        :focus, :active {
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="payment-container">
+    <div class="header">
+        <div class="avatar" id="avatarClick">
+            <img src="https://i.urusai.cc/oBwCi.jpg" alt="Dapa" onerror="this.src='https://via.placeholder.com/85?text=D'">
+        </div>
+        <h1>Dapa Payment</h1>
+        <div class="subtitle">✨ Transaksi Cepat • Terpercaya ✨</div>
+    </div>
+
+    <div class="payment-title">
+        <div class="wallet-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 8H18C16.9 8 16 8.9 16 10V14C16 15.1 16.9 16 18 16H22V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4H20C21.1 4 22 4.9 22 6V8Z" fill="#FBBF24" opacity="0.9"/>
+                <path d="M20 8H18C16.9 8 16 8.9 16 10V14C16 15.1 16.9 16 18 16H20V18H4V6H20V8Z" fill="#FBBF24"/>
+                <circle cx="18" cy="12" r="1.5" fill="#0F172A"/>
+            </svg>
+        </div>
+        <h2>METODE PEMBAYARAN</h2>
+    </div>
+
+    <div class="payment-list">
+        <!-- DANA (AKTIF dengan nomor baru) -->
+        <div class="payment-item" data-method="dana" data-type="number" data-active="true">
+            <div class="item-icon">
+                <img src="https://i.urusai.cc/lekhz.png" alt="DANA" referrerpolicy="no-referrer">
+            </div>
+            <div class="item-info">
+                <div class="item-name">DANA</div>
+                <div class="item-desc">E-wallet instant</div>
+            </div>
+            <div class="item-status active">Aktif</div>
+        </div>
+
+        <!-- QRIS (Segera hadir) -->
+        <div class="payment-item disabled" data-method="qris" data-type="coming" data-active="false">
+            <div class="item-icon">
+                <img src="https://i.urusai.cc/EoZMq.png" alt="QRIS" referrerpolicy="no-referrer">
+            </div>
+            <div class="item-info">
+                <div class="item-name">QRIS</div>
+                <div class="item-desc">Scan & Bayar Semua App</div>
+            </div>
+            <div class="item-status coming">Segera hadir</div>
+        </div>
+
+        <!-- OVO (Segera hadir) -->
+        <div class="payment-item disabled" data-method="ovo" data-type="coming" data-active="false">
+            <div class="item-icon">
+                <img src="https://i.urusai.cc/4KhRz.png" alt="OVO" referrerpolicy="no-referrer">
+            </div>
+            <div class="item-info">
+                <div class="item-name">OVO</div>
+                <div class="item-desc">Cashback & Promo</div>
+            </div>
+            <div class="item-status coming">Segera hadir</div>
+        </div>
+
+        <!-- GoPay (Segera hadir) -->
+        <div class="payment-item disabled" data-method="gopay" data-type="coming" data-active="false">
+            <div class="item-icon">
+                <img src="https://i.urusai.cc/vMW2O.png" alt="GoPay" referrerpolicy="no-referrer">
+            </div>
+            <div class="item-info">
+                <div class="item-name">GoPay</div>
+                <div class="item-desc">Gojek ecosystem</div>
+            </div>
+            <div class="item-status coming">Segera hadir</div>
+        </div>
+
+        <!-- Fajar Cell (Segera hadir) -->
+        <div class="payment-item disabled" data-method="fajarcell" data-type="coming" data-active="false">
+            <div class="item-icon">
+                <img src="https://l.urusai.cc/r1Bum.jpg" alt="Fajar Cell" referrerpolicy="no-referrer" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Crect x=\'20\' y=\'20\' width=\'60\' height=\'60\' rx=\'15\' fill=\'%23f97316\'/%3E%3Ctext x=\'50\' y=\'68\' font-size=\'34\' fill=\'white\' text-anchor=\'middle\' font-weight=\'bold\'%3EFC%3C/text%3E%3C/svg%3E'">
+            </div>
+            <div class="item-info">
+                <div class="item-name">Fajar Cell</div>
+                <div class="item-desc">Pulsa & Token Listrik</div>
+            </div>
+            <div class="item-status coming">Segera hadir</div>
+        </div>
+    </div>
+    <footer>🔐 Keamanan terjamin • Konfirmasi instan</footer>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>
+                <img id="modalIcon" src="" alt="icon">
+                <span id="modalMethodName"></span>
+            </h3>
+            <button class="close-modal" id="closeModalBtn">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<div id="toastMsg" class="toast-msg"></div>
+
+<script>
+    let audioContext = null;
+    function initAudio() {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        return audioContext;
+    }
+    
+    function playMoneySound() {
+        try {
+            const ctx = initAudio();
+            const notes = [1046.5, 1318.5, 1568, 1046.5, 880];
+            notes.forEach((freq, i) => {
+                setTimeout(() => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.value = freq;
+                    gain.gain.value = 0.06;
+                    osc.type = 'sine';
+                    osc.start();
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
+                    osc.stop(ctx.currentTime + 0.1);
+                }, i * 48);
+            });
+            if (ctx.state === 'suspended') ctx.resume();
+        } catch(e) { console.log("sound muted", e); }
+    }
+    
+    function playClickSoft() {
+        try {
+            const ctx = initAudio();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 720;
+            gain.gain.value = 0.05;
+            osc.type = 'sine';
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
+            osc.stop(ctx.currentTime + 0.07);
+            if (ctx.state === 'suspended') ctx.resume();
+        } catch(e) {}
+    }
+    
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('toastMsg');
+        toast.style.opacity = '1';
+        toast.style.background = isError ? 'rgba(220,38,38,0.92)' : 'rgba(5, 10, 25, 0.95)';
+        toast.style.color = isError ? 'white' : '#fbbf24';
+        toast.innerText = msg;
+        setTimeout(() => { toast.style.opacity = '0'; }, 2600);
+    }
+    
+    function createMoneySplash(x, y) {
+        for (let i = 0; i < 14; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'money-particle';
+            const icons = ['💰', '💵', '💎', '✨', '💸', '🪙'];
+            particle.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+            particle.style.left = (x + (Math.random() - 0.5) * 80) + 'px';
+            particle.style.top = (y + (Math.random() - 0.5) * 60) + 'px';
+            particle.style.fontSize = (14 + Math.random() * 12) + 'px';
+            particle.style.position = 'fixed';
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 900);
+        }
+    }
+    
+    function showComingSoonModal(methodName, iconUrl) {
+        modalMethodName.textContent = methodName;
+        modalIcon.src = iconUrl;
+        modalIcon.onerror = function() {
+            this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="50" r="45" fill="%23FBBF24"/%3E%3Ctext x="50" y="68" font-size="42" fill="white" text-anchor="middle"%3E' + methodName.charAt(0) + '%3C/text%3E%3C/svg%3E';
+        };
+        modalBody.innerHTML = `
+            <div class="coming-soon-box">
+                <div class="icon-big">🚀</div>
+                <h4>Segera Hadir</h4>
+                <p>Fitur ${methodName} sedang dalam pengembangan.<br>Pantau terus update terbaru dari Dapa Payment!</p>
+                <div style="margin-top: 20px; padding: 10px; background: rgba(251,191,36,0.1); border-radius: 50px; display: inline-block;">
+                    <span style="color: #fbbf24; font-size: 0.75rem;">✨ Coming Soon ✨</span>
+                </div>
+            </div>
+        `;
+        modalOverlay.classList.add('active');
+        playMoneySound();
+    }
+    
+    // Data metode pembayaran (DANA aktif dengan nomor baru)
+    const methodsData = {
+        dana: { 
+            name: 'DANA', 
+            number: '083135481793', 
+            type: 'number', 
+            icon: 'https://i.urusai.cc/lekhz.png',
+            desc: 'Salin nomor dan bayar melalui aplikasi DANA',
+            active: true
+        },
+        qris: { 
+            name: 'QRIS', 
+            type: 'coming', 
+            icon: 'https://i.urusai.cc/EoZMq.png',
+            active: false
+        },
+        ovo: { 
+            name: 'OVO', 
+            type: 'coming', 
+            icon: 'https://i.urusai.cc/4KhRz.png',
+            active: false
+        },
+        gopay: { 
+            name: 'GoPay', 
+            type: 'coming', 
+            icon: 'https://i.urusai.cc/vMW2O.png',
+            active: false
+        },
+        fajarcell: { 
+            name: 'Fajar Cell', 
+            type: 'coming', 
+            icon: 'https://l.urusai.cc/r1Bum.jpg',
+            active: false
+        }
+    };
+    
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalIcon = document.getElementById('modalIcon');
+    const modalMethodName = document.getElementById('modalMethodName');
+    const modalBody = document.getElementById('modalBody');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    
+    function openModal(methodKey) {
+        const method = methodsData[methodKey];
+        if (!method) return;
+        
+        // Jika metode tidak aktif (coming soon)
+        if (method.type === 'coming' || method.active === false) {
+            showComingSoonModal(method.name, method.icon);
+            return;
+        }
+        
+        // Untuk DANA yang aktif
+        modalMethodName.textContent = method.name;
+        modalIcon.src = method.icon;
+        modalIcon.onerror = function() {
+            this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="50" r="45" fill="%23FBBF24"/%3E%3Ctext x="50" y="68" font-size="42" fill="white" text-anchor="middle"%3E' + method.name.charAt(0) + '%3C/text%3E%3C/svg%3E';
+        };
+        
+        if (method.type === 'number') {
+            modalBody.innerHTML = `
+                <div style="font-weight:500; background: rgba(251,191,36,0.12); display:inline-block; padding:6px 14px; border-radius:60px; margin-bottom:12px; color:#fbbf24;">💳 ${method.desc}</div>
+                <div class="modal-nomor" id="modalCopyNumber">${method.number}</div>
+                <div class="copy-hint-modal">
+                    📋 Klik nomor untuk menyalin ke clipboard
+                </div>
+                <div style="margin-top: 10px; font-size:0.7rem; opacity:0.5;">🔁 Pastikan nominal sesuai total pembayaran</div>
+            `;
+            const copyEl = document.getElementById('modalCopyNumber');
+            if (copyEl) {
+                copyEl.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    navigator.clipboard.writeText(method.number).then(() => {
+                        showToast(`📋 Nomor ${method.name} berhasil disalin!`, false);
+                        playClickSoft();
+                        createMoneySplash(e.clientX, e.clientY);
+                    }).catch(() => showToast('Gagal menyalin', true));
+                });
+            }
+        }
+        
+        modalOverlay.classList.add('active');
+        playMoneySound();
+    }
+    
+    function closeModal() {
+        modalOverlay.classList.remove('active');
+    }
+    
+    const paymentItems = document.querySelectorAll('.payment-item');
+    paymentItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const methodAttr = item.getAttribute('data-method');
+            if (!methodAttr) return;
+            
+            // Cek apakah item disabled (Segera hadir)
+            const isDisabled = item.classList.contains('disabled');
+            const rect = item.getBoundingClientRect();
+            createMoneySplash(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            
+            if (isDisabled) {
+                // Untuk yang segera hadir, tetap tampilkan modal coming soon
+                const method = methodsData[methodAttr];
+                if (method) {
+                    showComingSoonModal(method.name, method.icon);
+                }
+            } else {
+                openModal(methodAttr);
+            }
+        });
+    });
+    
+    closeModalBtn.addEventListener('click', () => {
+        closeModal();
+        playClickSoft();
+    });
+    modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) {
+            closeModal();
+            playClickSoft();
+        }
+    });
+    
+    const avatar = document.getElementById('avatarClick');
+    avatar.addEventListener('click', (e) => {
+        const rect = avatar.getBoundingClientRect();
+        createMoneySplash(rect.left + rect.width/2, rect.top + rect.height/2);
+        playMoneySound();
+        showToast('✨ Terima kasih telah menggunakan Dapa Payment! ✨');
+    });
+    
+    document.body.addEventListener('click', () => {
+        if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+    }, { once: true });
+</script>
+</body>
+</html>
